@@ -292,15 +292,22 @@ const renderFilters = () => {
         button.className = 'btn secondary filter-button';
         button.textContent = language === 'all' ? '전체' : language;
         button.setAttribute('aria-pressed', String(state.language === language));
-        button.addEventListener('click', () => {
-            state.language = language;
-            renderProjects();
-            // 렌더링 후에도 키보드 포커스를 유지한다.
-            [...projectFilters.children].find((item) => item.textContent === button.textContent)?.focus();
-        });
+        button.dataset.language = language;
         projectFilters.append(button);
     });
 };
+
+// 이벤트 위임: 동적으로 생성되는 필터의 클릭을 부모에서 한 번만 처리
+projectFilters.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-language]');
+    if (!button || !projectFilters.contains(button)) return;
+
+    const language = button.dataset.language;
+    state.language = language;
+    renderProjects();
+    // 필터 버튼이 새로 만들어져도 선택한 버튼의 키보드 포커스를 복원한다.
+    [...projectFilters.children].find(item => item.dataset.language === language)?.focus();
+});
 
 // 10. 프로젝트 상태 렌더링
 const renderProjects = () => {
