@@ -209,7 +209,7 @@ const startTyping = () => {
         Array.from(text).forEach((character) => {
             const letter = document.createElement('span');
             letter.textContent = character;
-            letter.style.visibility = 'hidden';
+            letter.classList.add('typing-hidden');
             line.append(letter);
             letters.push(letter);
         });
@@ -217,7 +217,7 @@ const startTyping = () => {
     if (!letters.length) return;
     let index = 0;
     const timer = setInterval(() => {
-        letters[index].style.visibility = 'visible';
+        letters[index].classList.remove('typing-hidden');
         index += 1;
         if (index === letters.length) clearInterval(timer);
     }, 85);
