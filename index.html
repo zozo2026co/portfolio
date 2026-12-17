@@ -22,6 +22,7 @@
             </ul>
 
             <div class="nav-controls">
+                <button id="theme-auto" type="button" aria-label="시스템 테마 사용" aria-pressed="true">자동</button>
                 <button id="theme-toggle" type="button" aria-label="다크 모드 전환">☾</button>
                 <button id="menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="nav-menu" aria-expanded="false">☰</button>
             </div>
@@ -33,10 +34,7 @@
             <div class="hero-content">
                 <p class="eyebrow">LEARNING &amp; CREATION</p>
 
-                <h1>
-                    서로 다른 배움,<br>
-                    하나로 이어지는 길.
-                </h1>
+                <h1 aria-label="서로 다른 배움, 하나로 이어지는 길."><span class="typing-line" aria-hidden="true">서로 다른 배움,</span><br><span class="typing-line" aria-hidden="true">하나로 이어지는 길.</span></h1>
 
                 <p class="hero-description">
                     안녕하세요. ZOZO입니다.<br>
@@ -101,8 +99,8 @@
             </div>
 
             <p class="vision">
-                Art × Science<br>
-                예술과 과학의 융합
+                <span class="vision-title" lang="en">THE ART OF PLAY</span>
+                <span class="vision-tagline">놀이의 예술, 사고의 확장</span>
             </p>
         </section>
 
@@ -141,6 +139,8 @@
                 코디세이와 함께한 개발 실습 프로젝트입니다.
             </p>
 
+            <div id="project-filters" class="project-filters" role="group" aria-label="프로젝트 언어별 필터" hidden></div>
+
             <div id="project-status" role="status">
                 프로젝트를 불러오는 중...
             </div>
@@ -156,7 +156,7 @@
             <p class="eyebrow">CONTACT</p>
             <h2>소통의 공간</h2>
 
-            <form id="contact-form" novalidate>
+            <form id="contact-form" action="https://formspree.io/f/xzegvoly" method="POST" novalidate>
                 <div class="form-group">
                     <label for="name">이름</label>
                     <input type="text" id="name" name="name" aria-describedby="name-error" required>

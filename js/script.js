@@ -8,12 +8,15 @@
 const root = document.documentElement;
 const header = document.querySelector('.header');
 const themeToggle = document.querySelector('#theme-toggle');
+const themeAuto = document.querySelector('#theme-auto');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 const menuToggle = document.querySelector('#menu-toggle');
 const navMenu = document.querySelector('#nav-menu');
 const navLinks = document.querySelectorAll('.nav-menu a');
 const scrollTopButton = document.querySelector('#scroll-top');
 
 const projectGrid = document.querySelector('#project-grid');
+const projectFilters = document.querySelector('#project-filters');
 const projectStatus = document.querySelector('#project-status');
 const retryButton = document.querySelector('#retry-button');
 
@@ -23,7 +26,9 @@ const formStatus = document.querySelector('#form-status');
 
 // 2. 상태 관리
 const state = {
-    theme: 'light',
+    theme: systemTheme.matches ? 'dark' : 'light',
+    themeMode: 'system',
+    language: 'all',
     menuOpen: false,
     projects: [],
     projectStatus: 'loading'
@@ -44,6 +49,7 @@ const renderTheme = () => {
     );
 
     themeToggle.setAttribute('aria-pressed', String(isDark));
+    themeAuto.setAttribute('aria-pressed', String(state.themeMode === 'system'));
 };
 
 try {
@@ -51,6 +57,7 @@ try {
 
     if (savedTheme === 'dark' || savedTheme === 'light') {
         state.theme = savedTheme;
+        state.themeMode = 'manual';
     }
 } catch (error) {
     console.warn('테마 설정을 읽을 수 없습니다.', error);
@@ -59,6 +66,7 @@ try {
 renderTheme();
 
 themeToggle.addEventListener('click', () => {
+    state.themeMode = 'manual';
     state.theme = state.theme === 'light' ? 'dark' : 'light';
 
     try {
@@ -70,6 +78,24 @@ themeToggle.addEventListener('click', () => {
     renderTheme();
 });
 
+
+// 보너스: 시스템 테마 자동 감지 및 복원
+systemTheme.addEventListener('change', (event) => {
+    if (state.themeMode === 'system') {
+        state.theme = event.matches ? 'dark' : 'light';
+        renderTheme();
+    }
+});
+themeAuto.addEventListener('click', () => {
+    state.themeMode = 'system';
+    state.theme = systemTheme.matches ? 'dark' : 'light';
+    try {
+        localStorage.removeItem('zozo-theme');
+    } catch (error) {
+        console.warn('테마 설정을 초기화할 수 없습니다.', error);
+    }
+    renderTheme();
+});
 
 // 4. 모바일 햄버거 메뉴
 const renderMenu = () => {
@@ -173,6 +199,31 @@ if ('IntersectionObserver' in window && !reducedMotion) {
 }
 
 
+// 보너스: Hero 타이핑 효과 (문자 공간을 유지하여 줄바꿈 방지)
+const startTyping = () => {
+    if (reducedMotion) return;
+    const letters = [];
+    document.querySelectorAll('.typing-line').forEach((line) => {
+        const text = line.textContent;
+        line.textContent = '';
+        Array.from(text).forEach((character) => {
+            const letter = document.createElement('span');
+            letter.textContent = character;
+            letter.style.visibility = 'hidden';
+            line.append(letter);
+            letters.push(letter);
+        });
+    });
+    if (!letters.length) return;
+    let index = 0;
+    const timer = setInterval(() => {
+        letters[index].style.visibility = 'visible';
+        index += 1;
+        if (index === letters.length) clearInterval(timer);
+    }, 85);
+};
+startTyping();
+
 // 7. GitHub API 설정
 const GITHUB_USERNAME = 'zozo2026co';
 
@@ -186,7 +237,7 @@ const escapeHTML = (value) => {
 
     element.textContent = String(value ?? '');
 
-    return element.innerHTML;
+    return element.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 };
 
 
@@ -229,10 +280,33 @@ const createProjectCard = (repo) => {
 };
 
 
+// 보너스: API 데이터에서 언어별 버튼을 생성하고 필터 상태를 반영
+const getLanguage = (repo) => repo.language || '미지정';
+const renderFilters = () => {
+    projectFilters.replaceChildren();
+    const languages = [...new Set(state.projects.map(getLanguage))].sort();
+    if (!languages.includes(state.language)) state.language = 'all';
+    ['all', ...languages].forEach((language) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn secondary filter-button';
+        button.textContent = language === 'all' ? '전체' : language;
+        button.setAttribute('aria-pressed', String(state.language === language));
+        button.addEventListener('click', () => {
+            state.language = language;
+            renderProjects();
+            // 렌더링 후에도 키보드 포커스를 유지한다.
+            [...projectFilters.children].find((item) => item.textContent === button.textContent)?.focus();
+        });
+        projectFilters.append(button);
+    });
+};
+
 // 10. 프로젝트 상태 렌더링
 const renderProjects = () => {
     projectGrid.innerHTML = '';
     retryButton.hidden = true;
+    projectFilters.hidden = state.projectStatus !== 'success';
 
     switch (state.projectStatus) {
         case 'loading':
@@ -240,14 +314,17 @@ const renderProjects = () => {
                 '프로젝트를 불러오는 중...';
             break;
 
-        case 'success':
-            projectStatus.textContent =
-                `총 ${state.projects.length}개의 프로젝트`;
-
-            projectGrid.innerHTML = state.projects
-                .map(createProjectCard)
-                .join('');
+        case 'success': {
+            renderFilters();
+            const visibleProjects = state.language === 'all'
+                ? state.projects
+                : state.projects.filter((repo) => getLanguage(repo) === state.language);
+            projectStatus.textContent = state.language === 'all'
+                ? `총 ${state.projects.length}개의 프로젝트`
+                : `${state.language}: ${visibleProjects.length}개 / 전체 ${state.projects.length}개`;
+            projectGrid.innerHTML = visibleProjects.map(createProjectCard).join('');
             break;
+        }
 
         case 'empty':
             projectStatus.textContent =
@@ -355,36 +432,51 @@ fields.forEach((field) => {
 });
 
 
-// 14. 문의 폼 제출
-contactForm.addEventListener('submit', (event) => {
+// 14. 문의 폼 제출 (Formspree 실제 전송)
+const submitButton = contactForm.querySelector('button[type="submit"]');
+let isSending = false;
+
+contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (isSending) return;
 
     formStatus.textContent = '';
-
-    const results = fields.map(validateField);
-
-    const isValid = results.every(Boolean);
-
+    const isValid = fields.map(validateField).every(Boolean);
     if (!isValid) {
-        const firstInvalid = fields.find(
-            (field) =>
-                field.getAttribute('aria-invalid') === 'true'
-        );
-
-        firstInvalid?.focus();
-
-        formStatus.textContent =
-            '입력 내용을 다시 확인해 주세요.';
-
+        fields.find(field => field.getAttribute('aria-invalid') === 'true')?.focus();
+        formStatus.textContent = '입력 내용을 다시 확인해 주세요.';
         return;
     }
 
-    formStatus.textContent =
-        '입력 검증이 완료되었습니다. 실제 메시지는 전송되지 않습니다.';
+    const data = new FormData(contactForm);
+    fields.forEach(field => data.set(field.name, field.value.trim()));
+    isSending = true;
+    submitButton.disabled = true;
+    fields.forEach(field => { field.readOnly = true; });
+    contactForm.setAttribute('aria-busy', 'true');
+    formStatus.textContent = '메시지를 전송하고 있습니다…';
+    submitButton.textContent = 'Sending…';
 
-    contactForm.reset();
-
-    fields.forEach((field) => {
-        field.removeAttribute('aria-invalid');
-    });
+    try {
+        const response = await fetch(contactForm.action, {
+            method: 'POST',
+            body: data,
+            headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        formStatus.textContent = '메시지가 성공적으로 전송되었습니다. 감사합니다!';
+        contactForm.reset();
+        fields.forEach(field => field.removeAttribute('aria-invalid'));
+    } catch (error) {
+        console.error('문의 전송 오류:', error);
+        formStatus.textContent = '메시지 전송을 확인하지 못했습니다. 연결 상태를 확인해 주세요. 입력 내용은 유지됩니다.';
+    } finally {
+        isSending = false;
+        submitButton.disabled = false;
+        submitButton.textContent = 'Send Message';
+        fields.forEach(field => { field.readOnly = false; });
+        contactForm.removeAttribute('aria-busy');
+    }
 });

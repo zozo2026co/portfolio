@@ -10,7 +10,11 @@
 - 저장소: https://github.com/zozo2026co/portfolio
 - 개발 방식: 외부 프레임워크 없이 HTML, CSS, Vanilla JavaScript 사용
 
+**THE ART OF PLAY — 놀이의 예술, 사고의 확장**
+
 ## 1. 화면 미리보기
+
+아래 이미지는 기본 과제 검증 시 촬영한 화면입니다. 최종 선택 과제는 배포 후 다시 확인합니다.
 
 ### 데스크톱 — 라이트 모드
 ![데스크톱](screenshots/desktop.png)
@@ -31,6 +35,7 @@
 | 스타일 | CSS3, Flexbox, Grid, CSS Custom Properties |
 | 동작 | Vanilla JavaScript (ES6+) |
 | 데이터 | GitHub REST API, JSON, Fetch API |
+| 문의 전송 | Formspree (HTTP POST), FormData |
 | 개발 | Windows, VS Code, Live Server |
 | 버전 관리 및 배포 | Git, GitHub, GitHub Pages |
 
@@ -149,7 +154,9 @@ DOM(Document Object Model)은 브라우저가 HTML 문서를 객체의 트리로
 
 ```javascript
 const state = {
-    theme: 'light',
+    theme: systemTheme.matches ? 'dark' : 'light',
+    themeMode: 'system',
+    language: 'all',
     menuOpen: false,
     projects: [],
     projectStatus: 'loading'
@@ -161,13 +168,14 @@ const state = {
 | 테마 | 해·달 버튼 클릭 | `state.theme` 변경 | `renderTheme()` |
 | 모바일 메뉴 | 햄버거 버튼 클릭 | `state.menuOpen` 변경 | `renderMenu()` |
 | GitHub 프로젝트 | 초기 실행·재시도 | `state.projects`, `state.projectStatus` 변경 | `renderProjects()` |
-| 문의 폼 | 입력·제출 | 입력값과 검증 결과 변화 | `validateField()` 및 오류·완료 메시지 갱신 |
+| 언어 필터 | 언어 버튼 클릭 | `state.language` 변경 | `renderProjects()` |
+| 문의 폼 | 입력·제출 | 입력값, 검증 결과, 전송 중 상태 `isSending` | `validateField()` 및 전송 상태 메시지 갱신 |
 
-문의 폼은 별도 전역 상태 객체 대신 입력 요소 및 검증 결과를 이용합니다.
+문의 폼은 입력 요소와 검증 결과, 중복 제출 방지를 위한 `isSending` 상태를 이용합니다.
 
 ### 테마 및 LocalStorage
 
-클릭 → light/dark 변경 → `localStorage.setItem()` → `renderTheme()` 순서로 처리합니다. 초기 실행 시 `localStorage.getItem('zozo-theme')`로 저장된 값을 읽고 유효한 테마인지 확인합니다. LocalStorage는 동일한 origin에서 브라우저를 새로고침해도 설정을 유지하는 클라이언트 저장소입니다. 저장이 제한된 환경에 대비하여 try/catch를 사용했습니다.
+클릭 → light/dark 변경 → `localStorage.setItem()` → `renderTheme()` 순서로 처리합니다. 초기 실행 시 `localStorage.getItem('zozo-theme')`로 저장된 수동 설정을 우선하고, 없으면 `matchMedia('(prefers-color-scheme: dark)')`로 시스템 테마를 감지합니다. 자동 버튼은 저장된 수동 설정을 제거하고 시스템 테마로 복귀합니다. LocalStorage는 동일한 origin에서 브라우저를 새로고침해도 설정을 유지하는 클라이언트 저장소입니다. 저장이 제한된 환경에 대비하여 try/catch를 사용했습니다.
 
 ### 모바일 메뉴
 
@@ -222,9 +230,53 @@ renderProjects();
 - `IntersectionObserver`로 섹션의 화면 진입을 감지해 등장 효과를 적용한 뒤 관찰을 해제합니다.
 - `prefers-reduced-motion` 설정을 고려하여 애니메이션을 줄입니다.
 - 문의 폼은 `preventDefault()`로 기본 제출을 막고 `trim()`으로 공백 입력을 확인합니다. 이메일은 정규표현식으로 기본 형식을 검증합니다. 오류 항목에는 `aria-invalid`와 안내 문구를 표시하며 첫 오류 항목으로 포커스를 이동합니다.
-- 정상 입력 시 검증 완료 메시지를 표시하고 폼을 초기화합니다. **실제 이메일을 발송하는 백엔드는 구현하지 않았습니다.**
+- 정상 입력 시 `FormData`와 `fetch()`를 이용해 Formspree에 실제 POST 요청을 전송합니다. 서버가 성공 응답을 반환한 경우에만 폼을 초기화합니다. 실패하면 입력값을 유지합니다.
 
-## 10. 기능 검증 및 과제 요구사항 점검
+## 10. 보너스 과제 구현 원리 (4종)
+
+| 선택 과제 | 핵심 기술 | 구현 파일 |
+|---|---|---|
+| 프로젝트 언어별 필터 | `map()`, `Set`, `filter()`, 상태 및 렌더링 | js/script.js, index.html, css/style.css |
+| Hero 타이핑 | `setInterval()`, `clearInterval()`, DOM | js/script.js, index.html |
+| 시스템 다크 모드 | `matchMedia()`, change 이벤트, LocalStorage | js/script.js, index.html |
+| 실제 문의 전송 | Formspree, `FormData`, `fetch()`, async/await | index.html, js/script.js |
+
+### 10-1. 프로젝트 언어별 필터링
+
+GitHub API에서 반환한 저장소 배열의 대표 언어를 `map()`으로 추출하고 `Set`으로 중복을 제거하여 버튼을 동적으로 생성합니다. 버튼을 선택하면 `state.language`가 변경되고 `renderProjects()`에서 `filter()`로 일치하는 저장소만 표시합니다. 전체 데이터는 그대로 유지되므로 추가 API 호출 없이 다시 전체 목록을 볼 수 있습니다. 언어가 없는 저장소는 '미지정'으로 처리하고, 선택 상태를 `aria-pressed`에 반영합니다.
+
+```javascript
+const visibleProjects = state.language === 'all'
+    ? state.projects
+    : state.projects.filter(repo => getLanguage(repo) === state.language);
+```
+
+### 10-2. Hero 타이핑 효과
+
+`startTyping()`은 제목의 각 문자를 span으로 감싼 뒤 `visibility: hidden`으로 공간을 보존합니다. `setInterval()`을 사용하여 85ms마다 한 글자씩 표시하고, 마지막 문자까지 표시하면 `clearInterval()`로 타이머를 종료합니다. 글자 배치를 유지하여 제목의 불필요한 줄바꿈과 흔들림을 줄였습니다. 시스템에서 동작 줄이기를 선택한 경우에는 타이핑 효과를 생략합니다. 제목 전체는 `aria-label`로 제공됩니다.
+
+### 10-3. 시스템 다크 모드 감지
+
+`matchMedia('(prefers-color-scheme: dark)')`의 matches 값으로 시스템 설정을 읽고, change 이벤트로 시스템 변경을 반영합니다.
+
+- 처음 방문하거나 자동 모드인 경우: 운영체제 테마를 따릅니다.
+- 해·달 버튼으로 직접 선택한 경우: 수동 테마가 시스템보다 우선하고 LocalStorage에 저장됩니다.
+- 자동 버튼을 누를 경우: 저장된 수동 설정을 지우고 시스템 테마를 다시 적용합니다.
+
+### 10-4. Formspree 실제 문의 전송
+
+HTML form의 `action`에는 Formspree에서 발급한 공개 전송 주소를 넣고 `method="POST"`를 지정합니다. 개인 수신 이메일 주소나 비밀 키를 코드에 직접 넣지 않았습니다.
+
+1. 이름, 이메일, 메시지의 필수 입력과 이메일 형식을 확인합니다.
+2. `FormData`를 구성하고 전송 중에는 버튼을 비활성화하여 중복 제출을 막습니다.
+3. `fetch()`로 POST 요청을 보내고 `response.ok`를 검사합니다.
+4. 성공 시 안내 메시지를 표시하고 폼을 초기화합니다.
+5. HTTP 오류나 네트워크 실패 시 입력값을 유지하고 실패 안내를 표시합니다.
+6. `finally`에서 제출 버튼과 입력란을 다시 활성화합니다.
+
+Formspree 대시보드에서 테스트 제출물 1건과 스팸 0건을 확인했습니다(2026-12-17). 별도의 수신 이메일 도착 확인은 아직 기록되지 않았습니다. 문의 데이터는 외부 서비스에 전달되므로 민감정보를 입력하지 않도록 주의해야 합니다. 무료 플랜의 월 50건 및 최근 30일 제출 기록 한도는 [Formspree 공식 요금 안내](https://formspree.io/plans)를 확인합니다.
+
+## 11. 기능 검증 및 과제 요구사항 점검
 
 | 점검 항목 | 결과 |
 |---|---|
@@ -234,15 +286,20 @@ renderProjects();
 | 테마 전환 및 새로고침 후 유지 | 사용자 테스트 정상 |
 | 햄버거 메뉴 및 스크롤 기능 | 사용자 테스트 정상 |
 | GitHub API 정상 응답 | 실제 프로젝트 카드 4개 표시 확인 (초기 테스트 기준) |
-| API Loading / Error / Empty | 코드 구현; 별도 강제 상태 테스트 필요 |
+| API Loading / Error / Empty | Loading·Error·Empty 모의 테스트 통과; 오프라인 오류 및 복구, 빈 배열은 사용자 테스트 확인 |
 | 문의 폼 필수 입력 및 이메일 검증 | 오류 메시지 확인 및 정상 입력 사용자 테스트 |
-| GitHub Pages 배포 | 접속 확인; 최신 프로필 및 README 반영 후 재확인 필요 |
+| GitHub Pages 배포 | 기본 과제 접속 확인; 보너스 반영 후 최신 배포 재확인 필요 |
 | 스크린샷 3종 | 저장 완료 |
-| 브라우저 Console 최종 점검 | 추가 확인 필요 |
+| 언어별 필터 | 모의 API/DOM 테스트 통과; 최종 브라우저 검증 필요 |
+| Hero 타이핑 | 모의 DOM·타이머 테스트 통과; 최종 브라우저 검증 필요 |
+| 시스템 다크 모드 | 모의 시스템 설정·수동 전환 테스트 통과; 최종 브라우저 검증 필요 |
+| Formspree 전송 | 유효성 검사, 중복 방지, 성공·HTTP 오류·오프라인 모의 테스트 통과; 실제 제출 1건 확인, 이메일 도착 별도 확인 필요 |
+| THE ART OF PLAY 문구 | 사용자 로컬 홈페이지 정상 적용 확인 |
+| 브라우저 Console 최종 점검 | 최신 배포 후 추가 확인 필요 |
 
 테스트 결과는 개발 중 확인한 화면 및 사용자 실행 결과에 근거합니다. 확인하지 않은 항목은 완료로 표시하지 않았습니다.
 
-## 11. 문제 해결 과정
+## 12. 문제 해결 과정
 
 | 문제 | 원인 및 해결 |
 |---|---|
@@ -251,8 +308,10 @@ renderProjects();
 | 프로필 이미지 대신 대체 텍스트 표시 | HTML 경로와 실제 파일명 `images/profile.png` 일치 여부 확인 및 파일 재저장 |
 | 다른 PC에서 Live Server 실행 제한 | 본인 저장소 복제 후 Workspace Trust 설정 확인 |
 | 스크린샷이 HTML로 저장됨 | 웹페이지 저장과 화면 캡처를 구분하고 PNG 이미지로 변환 |
+| 다른 PC의 Git 작성자 정보가 적용됨 | 프로젝트별 Git 작성자 이름과 이메일을 본인 계정으로 수정하고 기존 두 커밋의 작성자 정보를 정정 |
+| DevTools 오프라인 테스트 후 페이지가 열리지 않음 | Network 설정을 온라인으로 복원한 뒤 다시 로드 |
 
-## 12. 실행 및 배포 방법
+## 13. 실행 및 배포 방법
 
 ```powershell
 git clone https://github.com/zozo2026co/portfolio.git
@@ -264,6 +323,7 @@ VS Code에서 Live Server를 사용하여 `index.html`을 실행합니다. 별�
 
 GitHub Pages는 정적 웹사이트를 호스팅합니다. 저장소 Settings → Pages → Deploy from a branch → main → / (root)로 설정했습니다. 이후 main 브랜치에 변경 내용을 push하면 배포 과정이 다시 실행됩니다.
 
-## 13. 학습 정리와 향후 목표
+## 14. 학습 정리와 향후 목표
 
-이 프로젝트는 HTML 구조, CSS 표현, JavaScript 동작을 연결하고, 외부 API의 데이터를 사용자 인터페이스로 표현하는 실습입니다. 핵심 복습 주제는 Flexbox와 Grid의 선택 기준, DOM 이벤트 처리, 상태와 렌더링의 분리, 비동기 요청 및 예외 처리입니다. AI를 활용하여 디자인과 코드 초안을 작성하고 직접 실행 및 오류 수정을 진행했습니다. 향후에는 API 상태별 테스트를 보강하고 접근성 및 링크 처리 방식을 개선하며, 보드게임 개발과 디지털 교육에 웹 기술을 활용하는 것을 목표로 합니다.
+이 프로젝트는 HTML 구조, CSS 표현, JavaScript 동작을 연결하고, 외부 API의 데이터를 사용자 인터페이스로 표현하는 실습입니다. 핵심 복습 주제는 Flexbox와 Grid의 선택 기준, DOM 이벤트 처리, 상태와 렌더링의 분리, 비동기 요청 및 예외 처리입니다. AI를 활용하여 디자인과 코드 초안을 작성하고 직접 실행 및 오류 수정을 진행했습니다. 향후에는 실제 브라우저 및 배포 환경의 테스트 결과를 보강하고 접근성 및 링크 처리 방식을 개선하며, 보드게임 개발과 디지털 교육에 웹 기술을 활용하는 것을 목표로 합니다.
+
