@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ZOZO의 배움과 성장을 담은 포트폴리오 웹사이트">
+    <title>ZOZO | 배움의 연결</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar" aria-label="주 메뉴">
+            <a href="#home" class="logo">ZOZO</a>
+
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" type="button" aria-label="다크 모드 전환">☾</button>
+                <button id="menu-toggle" type="button" aria-label="메뉴 열기" aria-controls="nav-menu" aria-expanded="false">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">LEARNING &amp; CREATION</p>
+
+                <h1>
+                    서로 다른 배움,<br>
+                    하나로 이어지는 길.
+                </h1>
+
+                <p class="hero-description">
+                    안녕하세요. ZOZO입니다.<br>
+                    예술과 과학의 경계를 넘어<br>
+                    새로운 가능성을 만들어 갑니다.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="#projects" class="btn primary">View Projects</a>
+                    <a href="#about" class="btn secondary">About Me</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section reveal">
+            <p class="eyebrow">ABOUT ME</p>
+            <h2>배움의 연결</h2>
+
+            <div class="about-layout">
+                <div class="about-text">
+                    <p>
+                        보드게임, 한국무용, 코디세이, 그리고 AI까지
+                        서로 다른 분야의 배움을 이어가고 있습니다.
+                    </p>
+                    <p>
+                        보드게임의 창의성과 교육적 가치, 한국무용의 예술적 표현,
+                        코딩의 논리적 사고, AI의 기술적 가능성을
+                        하나로 연결하고자 합니다.
+                    </p>
+                    <p>
+                        앞으로 보드게임 개발과 디지털 교육을 통해
+                        예술과 과학이 조화를 이루는 새로운 콘텐츠를
+                        만들어 가는 것이 저의 목표입니다.
+                    </p>
+                </div>
+
+                <div class="profile-area">
+                    <img src="images/profile.png" alt="중단발 여성의 단아한 분위기의 프로필 이미지">
+                </div>
+            </div>
+
+            <div class="learning-path">
+                <article class="learning-card">
+                    <h3>보드게임</h3>
+                    <p>창의성과 교육</p>
+                </article>
+
+                <article class="learning-card">
+                    <h3>한국무용</h3>
+                    <p>예술적 표현</p>
+                </article>
+
+                <article class="learning-card">
+                    <h3>코디세이</h3>
+                    <p>논리적 사고력</p>
+                </article>
+
+                <article class="learning-card">
+                    <h3>AI</h3>
+                    <p>기술적 가능성</p>
+                </article>
+            </div>
+
+            <p class="vision">
+                Art × Science<br>
+                예술과 과학의 융합
+            </p>
+        </section>
+
+        <section id="skills" class="section reveal">
+            <p class="eyebrow">SKILLS</p>
+            <h2>배움의 도구</h2>
+
+            <div class="skills-grid">
+                <article class="skill-card">
+                    <h3>Programming</h3>
+                    <p>Python · JSON</p>
+                </article>
+
+                <article class="skill-card">
+                    <h3>Web Development</h3>
+                    <p>HTML · CSS · JavaScript</p>
+                    <small>학습 중</small>
+                </article>
+
+                <article class="skill-card">
+                    <h3>Development Tools</h3>
+                    <p>Git · GitHub · VS Code</p>
+                </article>
+
+                <article class="skill-card">
+                    <h3>Infrastructure</h3>
+                    <p>Docker · WSL · Ubuntu · Nginx</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="projects" class="section reveal">
+            <p class="eyebrow">PROJECTS</p>
+            <h2>성장의 기록</h2>
+            <p class="section-description">
+                코디세이와 함께한 개발 실습 프로젝트입니다.
+            </p>
+
+            <div id="project-status" role="status">
+                프로젝트를 불러오는 중...
+            </div>
+
+            <div id="project-grid" class="project-grid"></div>
+
+            <button id="retry-button" class="btn secondary" type="button" hidden>
+                다시 시도
+            </button>
+        </section>
+
+        <section id="contact" class="section reveal">
+            <p class="eyebrow">CONTACT</p>
+            <h2>소통의 공간</h2>
+
+            <form id="contact-form" novalidate>
+                <div class="form-group">
+                    <label for="name">이름</label>
+                    <input type="text" id="name" name="name" aria-describedby="name-error" required>
+                    <small class="error" id="name-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">이메일</label>
+                    <input type="email" id="email" name="email" aria-describedby="email-error" required>
+                    <small class="error" id="email-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">메시지</label>
+                    <textarea id="message" name="message" rows="5" aria-describedby="message-error" required></textarea>
+                    <small class="error" id="message-error"></small>
+                </div>
+
+                <button type="submit" class="btn primary">Send Message</button>
+                <p id="form-status" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 ZOZO. All rights reserved.</p>
+        <a href="https://github.com/zozo2026co" target="_blank" rel="noopener noreferrer">
+            GitHub
+        </a>
+    </footer>
+
+    <button id="scroll-top" type="button" aria-label="맨 위로 이동">↑</button>
+</body>
+</html>
