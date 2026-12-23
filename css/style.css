@@ -76,6 +76,9 @@ h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: .3em 0 1em; }
 .vision-tagline { display: block; color: var(--muted); font-size: clamp(1rem, 2.5vw, 1.25rem); margin-top: .35rem; }
 .project-card { display: flex; flex-direction: column; align-items: flex-start; }
 .project-card a { margin-top: auto; padding-top: 1rem; text-decoration: underline; }
+.project-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: auto; }
+.project-links a { margin-top: 0; }
+.learning-card a { display: inline-block; margin-top: .5rem; text-decoration: underline; word-break: keep-all; }
 #project-status { margin: 1rem 0; }
 #contact-form { max-width: 680px; }
 .form-group { margin-bottom: 1.2rem; }
@@ -115,8 +118,12 @@ h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: .3em 0 1em; }
     .reveal.pending { opacity: 1; transform: none; }
 }
 
-/* Keep Korean words intact in About text */
-.about-text p {
+/* Keep Korean words intact in About text and project descriptions */
+.about-text p,
+.learning-card p,
+.skill-card p,
+.project-card p {
+    min-width: 0;
     word-break: keep-all;
     overflow-wrap: break-word;
 }
