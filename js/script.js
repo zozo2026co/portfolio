@@ -227,6 +227,8 @@ startTyping();
 // 7. GitHub API 설정
 const GITHUB_USERNAME = 'zozo2026co';
 
+const BOARDGAME_LIBRARY_URL = 'https://zozo2026co.github.io/zozo-boardgame-library/';
+
 const API_URL =
     `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`;
 
@@ -270,11 +272,16 @@ const createProjectCard = (repo) => {
                 ★ ${escapeHTML(stargazers_count)}
             </p>
 
-            <a href="${escapeHTML(html_url)}"
-               target="_blank"
-               rel="noopener noreferrer">
-                GitHub에서 보기 →
-            </a>
+            <div class="project-links">
+                ${name === 'zozo-boardgame-library' ? `
+                    <a href="${BOARDGAME_LIBRARY_URL}">책가도 홈페이지 보기 →</a>
+                ` : ''}
+                <a href="${escapeHTML(html_url)}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    GitHub에서 보기 →
+                </a>
+            </div>
         </article>
     `;
 };
